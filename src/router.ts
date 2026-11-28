@@ -728,9 +728,17 @@ class Router extends Macroable.extend(RouterContract) implements IRouter {
                 return (route.match(ctx.request._parsedUrl.pathname) && (route.$methods.indexOf(ctx.request.method) > -1));
             });
             if (layer) {
-                await layer.handle_request(ctx, next);
+                const res = await layer.handle_request(ctx, next);
+                if (res && typeof res.to === 'function' && typeof res.getUrl === 'function') {
+                    if (ctx.response && ctx.response.__redirectPromise) {
+                        await ctx.response.__redirectPromise;
+                    }
+                }
                 if (ctx.response && ctx.response.__viewPromise) {
                     await ctx.response.__viewPromise;
+                }
+                if (ctx.response && ctx.response.__redirectPromise) {
+                    await ctx.response.__redirectPromise;
                 }
             } else {
                 return next(new PageNotFoundException());
@@ -748,7 +756,15 @@ class Router extends Macroable.extend(RouterContract) implements IRouter {
                 };
             }
             defaultTerminateMiddleware[layer.$regexp].terminate(ctx, defaultTerminateMiddleware[layer.$regexp].error);
-            if (!ctx.response || (!ctx.response.headersSent && !ctx.response.__viewPromise)) {
+            const isHandled = ctx.response?.headersSent ||
+                ctx.response?.writableEnded ||
+                ctx.response?.rawResponse?.writableEnded ||
+                ctx.response?.__ended ||
+                ctx.response?.rawResponse?.__ended ||
+                ctx.response?.__viewPromise ||
+                ctx.response?.__redirectPromise;
+
+            if (!ctx.response || !isHandled) {
                 return next();
             }
         });

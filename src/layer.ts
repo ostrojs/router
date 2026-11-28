@@ -104,6 +104,13 @@ Layer.prototype.handle_error = function (error: any, ctx: any, next: Function): 
 Layer.prototype.handle_request = function (ctx: any, next: Function): any {
     const fn: Function = this.handle;
     ctx.request.params = this.$params;
+    ctx.params = this.$params;
+    if (ctx.request?.auth && !ctx.auth) {
+        ctx.auth = ctx.request.auth;
+    }
+    if (ctx.request?.session && !ctx.session) {
+        ctx.session = ctx.request.session;
+    }
 
     if (fn.length > 2) {
         return next();
