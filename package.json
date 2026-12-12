@@ -1,6 +1,6 @@
 {
     "name": "@ostro/router",
-    "version": "2.0.0-alpha.6",
+    "version": "2.0.0",
     "description": "Router module for OstroJS",
     "main": "router.js",
     "types": ".typed/router.d.ts",
@@ -22,11 +22,11 @@
         "lint:check": "tsc --noEmit"
     },
     "dependencies": {
-        "@ostro/cache": "^2.0.0-alpha.4",
-        "@ostro/console": "^2.0.0-alpha.5",
-        "@ostro/contracts": "^2.0.0-alpha.6",
-        "@ostro/http": "^2.0.0-alpha.5",
-        "@ostro/support": "^2.0.0-alpha.4",
+        "@ostro/cache": "^2.0.0",
+        "@ostro/console": "^2.0.0",
+        "@ostro/contracts": "^2.0.0",
+        "@ostro/http": "^2.0.0",
+        "@ostro/support": "^2.0.0",
         "array-flatten": "^3.0.0",
         "path-to-regexp": "^6.2.0"
     },
@@ -49,7 +49,7 @@
     },
     "homepage": "https://github.com/ostrojs/router#readme",
     "devDependencies": {
-        "@ostro/builder": "^2.0.0-alpha.5",
+        "@ostro/builder": "^2.0.0",
         "@types/jest": "^30.0.0",
         "@types/node": "^22.0.0",
         "jest": "^30.5.2",
