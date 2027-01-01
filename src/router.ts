@@ -224,6 +224,20 @@ class Route {
     }
 
     /**
+     * Register a fallback route that handles any request no other route matched.
+     * Routes registered explicitly always win. If several fallbacks are
+     * registered, the last one is used.
+     *
+     * @param $action - Route handler action (function or controller string).
+     * @returns This route instance.
+     */
+    public fallback($action: any = null): this {
+        this.addRoute(this.$verbs, '(.*)', $action);
+        this.$stack.fallback = true;
+        return this;
+    }
+
+    /**
      * Register a redirect route with specified HTTP status.
      *
      * @param $uri - Source URI.
@@ -480,6 +494,7 @@ class Router extends Macroable.extend(RouterContract) implements IRouter {
     public declare delete: (uri: string, action?: any) => any;
     public declare options: (uri: string, action?: any) => any;
     public declare any: (uri: string, action?: any) => any;
+    public declare fallback: (action?: any) => any;
     public declare match: (methods: string[], uri: string, action?: any) => any;
     public declare prefix: (prefix: string) => this;
     public declare middleware: (...middlewares: any[]) => this;
@@ -708,7 +723,11 @@ class Router extends Macroable.extend(RouterContract) implements IRouter {
      */
     public handle(): any {
         const defaultTerminateMiddleware: Record<string, any> = {};
-        this[kLayers] = stacks.filter((stack: RouteStack) => stack.handle).map((stack: RouteStack) => this.createLayer(stack));
+        const handled: RouteStack[] = stacks.filter((stack: RouteStack) => stack.handle);
+        // Fallback routes go last (latest registered first) so explicit routes always match first.
+        const ordered: RouteStack[] = handled.filter((stack: RouteStack) => !stack.fallback)
+            .concat(handled.filter((stack: RouteStack) => stack.fallback).reverse());
+        this[kLayers] = ordered.map((stack: RouteStack) => this.createLayer(stack));
         const self: this = this;
         let middlewaresList: any[] = [function urlHander({ request }: Record<string, any>, next: Function): void {
             if (typeof request._parsedUrl !== 'object') {
