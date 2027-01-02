@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.1.0] - 2027-01-02
+
+### Added
+- Added `router.fallback()` catch-all handler for unmatched routes (#35).
+
 ## [2.0.0] - 2026-12-17
 
 ### Added
